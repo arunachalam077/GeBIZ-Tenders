@@ -1,0 +1,24 @@
+{
+  "name": "gebiz-alert",
+  "version": "1.0.0",
+  "description": "Automated GeBIZ tender alert system for T3X",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node index.js",
+    "test": "node --test"
+  },
+  "keywords": ["gebiz", "scraper", "tender", "alert", "whatsapp"],
+  "author": "T3X",
+  "license": "MIT",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.39.0",
+    "@anthropic-ai/sdk": "^0.20.0",
+    "playwright": "^1.40.0",
+    "node-cron": "^3.0.3",
+    "axios": "^1.6.0",
+    "dotenv": "^16.3.1",
+    "winston": "^3.11.0"
+  }
+}

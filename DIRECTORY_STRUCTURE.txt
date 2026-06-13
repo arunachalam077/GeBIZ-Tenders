@@ -1,0 +1,220 @@
+gebiz-alert/
+│
+├── 📄 index.js                      Entry point with CLI commands
+├── 📦 package.json                  Dependencies and scripts
+├── 🔐 .env.example                  Environment variables template
+├── 🚫 .gitignore                    Git ignore rules
+│
+├── 📚 Documentation/
+│   ├── README.md                    Full documentation
+│   ├── QUICKSTART.md                Quick start guide
+│   ├── CLAUDE.md                    AI development context
+│   ├── CHECKLIST.md                 Implementation tracker
+│   ├── PROJECT_SUMMARY.md           High-level overview
+│   └── plan.md                      Original project plan
+│
+├── 🔧 Configuration/
+│   └── config/
+│       └── keywords.js              T3X capability keywords
+│
+├── 💻 Source Code/
+│   └── src/
+│       ├── scraper.js              🌐 Playwright GeBIZ scraper
+│       ├── matcher.js              🤖 AI + keyword matcher
+│       ├── notifier.js             📱 WhatsApp Cloud API
+│       ├── db.js                   💾 Supabase client
+│       ├── scheduler.js            ⏰ Cron job runner
+│       └── logger.js               📝 Winston logger
+│
+├── 🗄️ Database/
+│   └── supabase-schema.sql         SQL schema for Supabase
+│
+├── 🚀 Deployment/
+│   └── deploy-ec2.sh               Automated EC2 deployment script
+│
+└── 📊 Logs/
+    └── logs/
+        ├── app.log                 (Auto-generated)
+        └── error.log               (Auto-generated)
+
+
+COMPONENT DETAILS
+═════════════════
+
+🌐 SCRAPER (src/scraper.js)
+├─ Uses Playwright headless Chromium
+├─ Handles JSF stateful pagination
+├─ Extracts all tender details
+├─ Retry logic with exponential backoff
+└─ Returns array of tender objects
+
+💾 DATABASE (src/db.js)
+├─ Supabase PostgreSQL client
+├─ isAlreadySeen() - Check duplicates
+├─ saveTender() - Insert tender
+├─ markNotified() - Update notification status
+├─ getUnnotified() - Get pending alerts
+└─ getStats() - Database statistics
+
+🤖 MATCHER (src/matcher.js)
+├─ Layer 1: Fast keyword scoring
+├─ Layer 2: Claude AI semantic matching
+├─ 6 capability categories
+├─ 60+ keywords
+└─ Configurable threshold
+
+📱 NOTIFIER (src/notifier.js)
+├─ WhatsApp Cloud API integration
+├─ Formatted message templates
+├─ Retry logic (3 attempts)
+├─ Rate limiting protection
+└─ Test notification support
+
+⏰ SCHEDULER (src/scheduler.js)
+├─ node-cron based (every 2 hours)
+├─ Full pipeline orchestration:
+│   1. Scrape GeBIZ
+│   2. Filter new tenders
+│   3. Match against capabilities
+│   4. Save to database
+│   5. Send WhatsApp alerts
+│   6. Mark as notified
+└─ Comprehensive logging & stats
+
+📝 LOGGER (src/logger.js)
+├─ Winston structured logging
+├─ Console + file output
+├─ Rotating log files (5MB max)
+├─ Color-coded levels
+└─ Error stack traces
+
+
+PIPELINE FLOW
+═════════════
+
+   START
+     ↓
+┌─────────────────┐
+│  Cron Trigger   │ ⏰ Every 2 hours
+└────────┬────────┘
+         ↓
+┌─────────────────┐
+│  Scrape GeBIZ   │ 🌐 Playwright extracts all tenders
+└────────┬────────┘
+         ↓
+┌─────────────────┐
+│  Deduplicate    │ 💾 Filter already seen tenders
+└────────┬────────┘
+         ↓
+┌─────────────────┐
+│  Match Tenders  │ 🤖 AI + Keyword matching
+└────────┬────────┘
+         ↓
+┌─────────────────┐
+│  Save to DB     │ 💾 Store all tenders with match status
+└────────┬────────┘
+         ↓
+┌─────────────────┐
+│  Send Alerts    │ 📱 WhatsApp notifications for matches
+└────────┬────────┘
+         ↓
+┌─────────────────┐
+│  Mark Notified  │ ✅ Update notification status
+└────────┬────────┘
+         ↓
+┌─────────────────┐
+│  Log Stats      │ 📊 Report pipeline results
+└────────┬────────┘
+         ↓
+    WAIT 2hrs
+
+
+DEPLOYMENT PATHS
+════════════════
+
+LOCAL TESTING:
+  npm install → npx playwright install → node index.js test
+
+EC2 PRODUCTION:
+  SSH → Clone Repo → ./deploy-ec2.sh → PM2 manages process
+
+
+FILE SIZES
+══════════
+
+Source Code:
+  scraper.js     167 lines
+  db.js          205 lines
+  matcher.js     203 lines
+  notifier.js    156 lines
+  scheduler.js   141 lines
+  logger.js       42 lines
+  keywords.js     53 lines
+  index.js       116 lines
+  ─────────────────────
+  TOTAL        1,083 lines
+
+Documentation:
+  README.md        5.3 KB
+  QUICKSTART.md    4.8 KB
+  CLAUDE.md        7.0 KB
+  CHECKLIST.md     ~4.0 KB
+  PROJECT_SUMMARY  ~8.0 KB
+
+
+KEY COMMANDS
+════════════
+
+Development:
+  npm install              Install dependencies
+  node index.js test       Test WhatsApp notification
+  node index.js run        Run pipeline once
+  node index.js            Start scheduler (default)
+
+Production:
+  ./deploy-ec2.sh          Automated EC2 deployment
+  pm2 start index.js       Start with PM2
+  pm2 logs gebiz-alert     View logs
+  pm2 restart gebiz-alert  Restart service
+
+
+INTEGRATIONS
+════════════
+
+1️⃣ GeBIZ (https://www.gebiz.gov.sg)
+   └─ Scraped via Playwright
+
+2️⃣ Supabase (PostgreSQL)
+   └─ Tender storage & deduplication
+
+3️⃣ WhatsApp Cloud API (Meta)
+   └─ Instant notifications
+
+4️⃣ Claude API (Anthropic)
+   └─ Semantic tender matching
+
+
+ESTIMATED COSTS
+═══════════════
+
+💰 Monthly Operating Cost: ~$1
+
+  EC2 Instance      $0  (existing)
+  Supabase          $0  (free tier)
+  WhatsApp API      $0  (1000 free msgs)
+  Claude Haiku API  ~$0.50-1.00
+  ─────────────────────
+  Total             ~$1/month
+
+
+STATUS: ✅ PRODUCTION READY
+═══════════════════════════
+
+All code complete and documented.
+Ready for EC2 deployment.
+
+Next Steps:
+  1. Set up Supabase project
+  2. Configure WhatsApp Cloud API
+  3. Deploy to EC2
+  4. Monitor and tune
